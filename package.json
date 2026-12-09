@@ -20,17 +20,21 @@
     "@typescript-eslint/eslint-plugin": "^5.56.0",
     "@typescript-eslint/parser": "^5.56.0",
     "eslint": "^8.36.0",
-    "typescript": "^4.9.5",
-    "three": "^0.161.0"
+    "typescript": "^4.9.5"
   },
   "dependencies": {
     "compress-json": "^2.1.2",
+    "lodash.throttle": "^4.1.1",
     "pako": "^2.1.0",
+    "spinal-core-connectorjs": "git+https://github.com/spinalcom/spinal-core-connectorjs.git",
     "spinal-core-connectorjs_type": "git+https://github.com/spinalcom/spinal-core-connectorjs_type.git",
     "spinal-env-viewer-context-geographic-service": "git+https://github.com/spinalcom/spinal-env-viewer-context-geographic-service.git",
-    "spinal-model-graph": "git+https://github.com/spinalcom/spinal-model-graph.git",
     "spinal-env-viewer-graph-service": "git+https://github.com/spinalcom/Spinal-Graph-Service.git",
     "spinal-env-viewer-plugin-documentation-service": "git+https://github.com/spinalcom/spinal-env-viewer-plugin-documentation-service.git",
+    "spinal-model-graph": "git+https://github.com/spinalcom/spinal-model-graph.git",
+    "spinal-models-building-elements": "git+https://github.com/spinalcom/spinal-models-building-elements.git",
+    "spinal-models-documentation": "git+https://github.com/spinalcom/spinal-models-documentation.git",
+    "three": "^0.161.0",
     "webworkify": "^1.5.0"
   }
 }
