@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProjectionGroup = void 0;
 const getBulkProperties_1 = require("../../utils/projection/getBulkProperties");
@@ -47,49 +38,45 @@ class ProjectionGroup {
         this.stopAtLeaf = stopAtLeaf;
         this.aproximateByLevel = aproximateByLevel;
     }
-    getAndMergeSelection(viewer) {
-        return __awaiter(this, void 0, void 0, function* () {
-            viewer.getAggregateSelection((model, dbId) => {
-                const found = this.data.find((el) => {
-                    return el.modelId === model.id;
+    async getAndMergeSelection(viewer) {
+        viewer.getAggregateSelection((model, dbId) => {
+            const found = this.data.find((el) => {
+                return el.modelId === model.id;
+            });
+            if (typeof found !== 'undefined') {
+                if (!found.selection.includes(dbId)) {
+                    found.selection.push(dbId);
+                }
+            }
+            else {
+                this.data.push({
+                    modelId: model.id,
+                    selection: [dbId],
                 });
-                if (typeof found !== 'undefined') {
-                    if (!found.selection.includes(dbId)) {
-                        found.selection.push(dbId);
-                    }
-                }
-                else {
-                    this.data.push({
-                        modelId: model.id,
-                        selection: [dbId],
-                    });
-                }
-            });
-            yield this.updateComputed();
+            }
         });
+        await this.updateComputed();
     }
-    updateComputed() {
-        return __awaiter(this, void 0, void 0, function* () {
-            const proms = [];
-            for (const { modelId, selection } of this.data) {
-                if (selection.length === 0)
-                    continue;
-                proms.push((0, getBulkProperties_1.getBulkProperties)(modelId, selection));
-            }
-            const tmpRes = yield Promise.all(proms);
-            this.data = this.data.filter((obj) => {
-                return obj.selection.length !== 0;
-            });
-            this.computedData = [];
-            for (const arr of tmpRes) {
-                for (const item of arr) {
-                    Object.assign(item, {
-                        uid: `${Date.now()}-${Math.round(Math.random() * 10000)}-${Math.round(Math.random() * 10000)}`,
-                    });
-                    this.computedData.push(item);
-                }
-            }
+    async updateComputed() {
+        const proms = [];
+        for (const { modelId, selection } of this.data) {
+            if (selection.length === 0)
+                continue;
+            proms.push((0, getBulkProperties_1.getBulkProperties)(modelId, selection));
+        }
+        const tmpRes = await Promise.all(proms);
+        this.data = this.data.filter((obj) => {
+            return obj.selection.length !== 0;
         });
+        this.computedData = [];
+        for (const arr of tmpRes) {
+            for (const item of arr) {
+                Object.assign(item, {
+                    uid: `${Date.now()}-${Math.round(Math.random() * 10000)}-${Math.round(Math.random() * 10000)}`,
+                });
+                this.computedData.push(item);
+            }
+        }
     }
     deleteItem(item) {
         for (const { modelId, selection } of this.data) {

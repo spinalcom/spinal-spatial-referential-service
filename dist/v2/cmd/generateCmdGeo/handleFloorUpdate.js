@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.handleFloorUpdate = handleFloorUpdate;
 const isInSkipList_1 = require("../../utils/archi/isInSkipList");
@@ -44,145 +35,141 @@ const spinal_env_viewer_context_geographic_service_1 = require("spinal-env-viewe
 const getOrLoadModel_1 = require("../../utils/getOrLoadModel");
 `
 `;
-function handleFloorUpdate(floorData, parentNodeId, skipList, bimFileId, refContext, contextId, floors, floorRefs, roomCmds, roomRefCmds, itemDeletes) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const floorNode = (yield (0, getOrLoadModel_1.getOrLoadModel)(floorData.floorArchi.properties.spinalnodeServerId));
-        const floorCmd = getFloorCmdUp(floorData, parentNodeId, floorNode, contextId);
-        floors.push(floorCmd);
-        if (floorData.diff.diffRef.delBimObj.length > 0) {
-            const delBimObj = {
-                pNId: floorNode.info.id.get(),
-                type: 'floorRefDel',
-                nIdToDel: (0, serverIdArrToNodeIdArr_1.serverIdArrToNodeIdArr)(floorData.diff.diffRef.delBimObj),
-            };
-            itemDeletes.push(delBimObj);
-        }
-        const roomDelServerId = floorData.diff.diffRoom.delRooms.filter((itm) => !(0, isInSkipList_1.isInSkipList)(skipList, itm));
-        if (roomDelServerId.length > 0) {
-            const floorRoomDel = {
-                pNId: floorNode.info.id.get(),
-                type: 'floorRoomDel',
-                nIdToDel: (0, serverIdArrToNodeIdArr_1.serverIdArrToNodeIdArr)(roomDelServerId),
-            };
-            itemDeletes.push(floorRoomDel);
-        }
-        getFloorRefCmd(floorData, floorNode, bimFileId, floorRefs);
-        const promRooms = floorData.diff.diffRoom.newRooms.map((roomArchi) => {
-            if (!(0, isInSkipList_1.isInSkipList)(skipList, roomArchi.properties.externalId))
-                return (0, getRoomCmd_1.getRoomCmd)(roomArchi, floorNode.info.id.get(), bimFileId, roomCmds, roomRefCmds, refContext, contextId);
-            return Promise.resolve();
-        });
-        yield Promise.all(promRooms);
-        yield getRoomCmdUp(floorData, floorNode, roomCmds, bimFileId, roomRefCmds, skipList, contextId, itemDeletes);
+async function handleFloorUpdate(floorData, parentNodeId, skipList, bimFileId, refContext, contextId, floors, floorRefs, roomCmds, roomRefCmds, itemDeletes) {
+    const floorNode = (await (0, getOrLoadModel_1.getOrLoadModel)(floorData.floorArchi.properties.spinalnodeServerId));
+    const floorCmd = getFloorCmdUp(floorData, parentNodeId, floorNode, contextId);
+    floors.push(floorCmd);
+    if (floorData.diff.diffRef.delBimObj.length > 0) {
+        const delBimObj = {
+            pNId: floorNode.info.id.get(),
+            type: 'floorRefDel',
+            nIdToDel: (0, serverIdArrToNodeIdArr_1.serverIdArrToNodeIdArr)(floorData.diff.diffRef.delBimObj),
+        };
+        itemDeletes.push(delBimObj);
+    }
+    const roomDelServerId = floorData.diff.diffRoom.delRooms.filter((itm) => !(0, isInSkipList_1.isInSkipList)(skipList, itm));
+    if (roomDelServerId.length > 0) {
+        const floorRoomDel = {
+            pNId: floorNode.info.id.get(),
+            type: 'floorRoomDel',
+            nIdToDel: (0, serverIdArrToNodeIdArr_1.serverIdArrToNodeIdArr)(roomDelServerId),
+        };
+        itemDeletes.push(floorRoomDel);
+    }
+    getFloorRefCmd(floorData, floorNode, bimFileId, floorRefs);
+    const promRooms = floorData.diff.diffRoom.newRooms.map((roomArchi) => {
+        if (!(0, isInSkipList_1.isInSkipList)(skipList, roomArchi.properties.externalId))
+            return (0, getRoomCmd_1.getRoomCmd)(roomArchi, floorNode.info.id.get(), bimFileId, roomCmds, roomRefCmds, refContext, contextId);
+        return Promise.resolve();
     });
+    await Promise.all(promRooms);
+    await getRoomCmdUp(floorData, floorNode, roomCmds, bimFileId, roomRefCmds, skipList, contextId, itemDeletes);
 }
-function getRoomCmdUp(floorData, floorNode, roomCmds, bimFileId, roomRefCmds, skipList, contextId, itemDeletes) {
-    return __awaiter(this, void 0, void 0, function* () {
-        var _a;
-        const updatedRoomSet = new Set();
-        floorData.diff.diffRoom.newRooms.forEach((roomArchi) => {
-            updatedRoomSet.add(roomArchi.properties.externalId);
-        });
-        for (const { diff, roomArchi } of floorData.diff.diffRoom.updateRooms) {
-            updatedRoomSet.add(roomArchi.properties.externalId);
-            if ((0, isInSkipList_1.isInSkipList)(skipList, roomArchi.properties.externalId))
-                continue;
-            const { name, attr, info } = getRoomNameAndAttr(roomArchi, diff);
-            const roomNode = (yield (0, getOrLoadModel_1.getOrLoadModel)(roomArchi.properties.spinalnodeServerId));
-            const roomCmd = {
-                pNId: floorNode.info.id.get(),
-                id: ((_a = roomNode === null || roomNode === void 0 ? void 0 : roomNode.info.id) === null || _a === void 0 ? void 0 : _a.get()) || (0, guid_1.guid)(),
-                type: 'room',
-                contextId,
-                name,
-                info,
-                attr,
-            };
-            roomCmds.push(roomCmd);
-            roomArchi.children.forEach((nodeInfo) => {
-                const roomRefCmd = (0, getRefCmd_1.getRefCmd)(nodeInfo, roomCmd.id, 'roomRef', bimFileId);
-                roomRefCmds.push(roomRefCmd);
-            });
-        }
-        const proms = [];
-        for (const roomExtId in floorData.floorArchi.children) {
-            if (Object.prototype.hasOwnProperty.call(floorData.floorArchi.children, roomExtId)) {
-                const roomArchi = floorData.floorArchi.children[roomExtId];
-                if (updatedRoomSet.has(roomExtId))
-                    continue;
-                if ((0, isInSkipList_1.isInSkipList)(skipList, roomExtId))
-                    continue;
-                // get realNode
-                const roomNode = (yield (0, getOrLoadModel_1.getOrLoadModel)(roomArchi.properties.spinalnodeServerId));
-                if (!roomNode)
-                    continue;
-                proms.push(roomNode
-                    .getChildren(spinal_env_viewer_context_geographic_service_1.REFERENCE_ROOM_RELATION)
-                    .then((children) => {
-                    var _a;
-                    return {
-                        children,
-                        roomArchi,
-                        roomCmd: {
-                            contextId,
-                            pNId: floorNode.info.id.get(),
-                            id: ((_a = roomNode === null || roomNode === void 0 ? void 0 : roomNode.info.id) === null || _a === void 0 ? void 0 : _a.get()) || (0, guid_1.guid)(),
-                            type: 'RefNode',
-                        },
-                    };
-                }));
-            }
-        }
-        const cmds = yield Promise.all(proms);
-        for (const { children, roomCmd, roomArchi } of cmds) {
-            // const roomRefCmds2: ICmdNewRef[] = [];
-            const refsToRm = [];
-            // check child to remove
-            for (const child of children) {
-                let found = false;
-                for (const nodeInfo of roomArchi.children) {
-                    if (child.info.dbid.get() === nodeInfo.dbId &&
-                        child.info.bimFileId.get() === bimFileId) {
-                        found = true;
-                        break;
-                    }
-                }
-                if (found === false) {
-                    refsToRm.push(child.info.externalId.get());
-                }
-            }
-            let needUpdate = false;
-            roomArchi.children.forEach((nodeInfo) => {
-                // check if it exist => skip
-                for (const child of children) {
-                    if (child.info.externalId.get() === nodeInfo.externalId)
-                        return;
-                }
-                // if not exist add to list createRef
-                const roomRefCmd = (0, getRefCmd_1.getRefCmd)(nodeInfo, roomCmd.id, 'roomRef', bimFileId);
-                roomRefCmds.push(roomRefCmd);
-                needUpdate = true;
-            });
-            if (refsToRm.length > 0 || needUpdate) {
-                let needPushRefNode = false;
-                for (const room of roomCmds) {
-                    if (room.id === roomCmd.id) {
-                        needPushRefNode = true;
-                        break;
-                    }
-                }
-                if (needPushRefNode)
-                    roomCmds.push(roomCmd);
-                if (refsToRm.length > 0) {
-                    itemDeletes.push({
-                        pNId: roomCmd.id,
-                        type: 'roomRefDel',
-                        nIdToDel: refsToRm,
-                    });
-                }
-            }
-        }
+async function getRoomCmdUp(floorData, floorNode, roomCmds, bimFileId, roomRefCmds, skipList, contextId, itemDeletes) {
+    var _a;
+    const updatedRoomSet = new Set();
+    floorData.diff.diffRoom.newRooms.forEach((roomArchi) => {
+        updatedRoomSet.add(roomArchi.properties.externalId);
     });
+    for (const { diff, roomArchi } of floorData.diff.diffRoom.updateRooms) {
+        updatedRoomSet.add(roomArchi.properties.externalId);
+        if ((0, isInSkipList_1.isInSkipList)(skipList, roomArchi.properties.externalId))
+            continue;
+        const { name, attr, info } = getRoomNameAndAttr(roomArchi, diff);
+        const roomNode = (await (0, getOrLoadModel_1.getOrLoadModel)(roomArchi.properties.spinalnodeServerId));
+        const roomCmd = {
+            pNId: floorNode.info.id.get(),
+            id: ((_a = roomNode === null || roomNode === void 0 ? void 0 : roomNode.info.id) === null || _a === void 0 ? void 0 : _a.get()) || (0, guid_1.guid)(),
+            type: 'room',
+            contextId,
+            name,
+            info,
+            attr,
+        };
+        roomCmds.push(roomCmd);
+        roomArchi.children.forEach((nodeInfo) => {
+            const roomRefCmd = (0, getRefCmd_1.getRefCmd)(nodeInfo, roomCmd.id, 'roomRef', bimFileId);
+            roomRefCmds.push(roomRefCmd);
+        });
+    }
+    const proms = [];
+    for (const roomExtId in floorData.floorArchi.children) {
+        if (Object.prototype.hasOwnProperty.call(floorData.floorArchi.children, roomExtId)) {
+            const roomArchi = floorData.floorArchi.children[roomExtId];
+            if (updatedRoomSet.has(roomExtId))
+                continue;
+            if ((0, isInSkipList_1.isInSkipList)(skipList, roomExtId))
+                continue;
+            // get realNode
+            const roomNode = (await (0, getOrLoadModel_1.getOrLoadModel)(roomArchi.properties.spinalnodeServerId));
+            if (!roomNode)
+                continue;
+            proms.push(roomNode
+                .getChildren(spinal_env_viewer_context_geographic_service_1.REFERENCE_ROOM_RELATION)
+                .then((children) => {
+                var _a;
+                return {
+                    children,
+                    roomArchi,
+                    roomCmd: {
+                        contextId,
+                        pNId: floorNode.info.id.get(),
+                        id: ((_a = roomNode === null || roomNode === void 0 ? void 0 : roomNode.info.id) === null || _a === void 0 ? void 0 : _a.get()) || (0, guid_1.guid)(),
+                        type: 'RefNode',
+                    },
+                };
+            }));
+        }
+    }
+    const cmds = await Promise.all(proms);
+    for (const { children, roomCmd, roomArchi } of cmds) {
+        // const roomRefCmds2: ICmdNewRef[] = [];
+        const refsToRm = [];
+        // check child to remove
+        for (const child of children) {
+            let found = false;
+            for (const nodeInfo of roomArchi.children) {
+                if (child.info.dbid.get() === nodeInfo.dbId &&
+                    child.info.bimFileId.get() === bimFileId) {
+                    found = true;
+                    break;
+                }
+            }
+            if (found === false) {
+                refsToRm.push(child.info.externalId.get());
+            }
+        }
+        let needUpdate = false;
+        roomArchi.children.forEach((nodeInfo) => {
+            // check if it exist => skip
+            for (const child of children) {
+                if (child.info.externalId.get() === nodeInfo.externalId)
+                    return;
+            }
+            // if not exist add to list createRef
+            const roomRefCmd = (0, getRefCmd_1.getRefCmd)(nodeInfo, roomCmd.id, 'roomRef', bimFileId);
+            roomRefCmds.push(roomRefCmd);
+            needUpdate = true;
+        });
+        if (refsToRm.length > 0 || needUpdate) {
+            let needPushRefNode = false;
+            for (const room of roomCmds) {
+                if (room.id === roomCmd.id) {
+                    needPushRefNode = true;
+                    break;
+                }
+            }
+            if (needPushRefNode)
+                roomCmds.push(roomCmd);
+            if (refsToRm.length > 0) {
+                itemDeletes.push({
+                    pNId: roomCmd.id,
+                    type: 'roomRefDel',
+                    nIdToDel: refsToRm,
+                });
+            }
+        }
+    }
 }
 function getRoomName(roomArchi, diff) {
     for (const infoObj of diff.diffInfo) {

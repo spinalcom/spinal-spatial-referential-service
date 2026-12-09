@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -52,26 +43,25 @@ let lineMat = null;
 let sceneSphereOverlay = null;
 let sceneLineOverlay = null;
 let color = '#00ff00';
+// typed here so the published .d.ts does not need lodash's types (a devDependency)
 exports.previewItem = (0, lodash_throttle_1.default)(_previewItem, 1000);
-function _previewItem(item, offset, mode, viewer) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const _offset = (0, transformRtzToXyz_1.transformRtzToXyz)(offset);
-        if (current === null) {
-            createNew(item, _offset);
+async function _previewItem(item, offset, mode, viewer) {
+    const _offset = (0, transformRtzToXyz_1.transformRtzToXyz)(offset);
+    if (current === null) {
+        createNew(item, _offset);
+    }
+    try {
+        current.offset = _offset;
+        populateItemToShow(item, mode);
+        await (0, getBBoxAndMatrixs_1.getBBoxAndMatrixs)(current, viewer);
+        for (const itm of current.itemToShow) {
+            updatePointOffset(itm, _offset, viewer);
         }
-        try {
-            current.offset = _offset;
-            populateItemToShow(item, mode);
-            yield (0, getBBoxAndMatrixs_1.getBBoxAndMatrixs)(current, viewer);
-            for (const itm of current.itemToShow) {
-                updatePointOffset(itm, _offset, viewer);
-            }
-            viewer.impl.invalidate(true, true, true);
-        }
-        catch (e) {
-            console.error(e);
-        }
-    });
+        viewer.impl.invalidate(true, true, true);
+    }
+    catch (e) {
+        console.error(e);
+    }
 }
 function stopPreview(viewer) {
     const curr = current;

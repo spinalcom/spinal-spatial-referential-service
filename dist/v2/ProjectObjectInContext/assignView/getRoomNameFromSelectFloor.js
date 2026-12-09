@@ -22,42 +22,29 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRoomNodeFromSelectFloor = getRoomNodeFromSelectFloor;
 const utils_1 = require("../../utils");
 const Constant_1 = require("../../../Constant");
-function getRoomNodeFromSelectFloor() {
-    return __awaiter(this, void 0, void 0, function* () {
-        const bimObj = yield getFloorSelectedBimObj();
-        if (bimObj) {
-            const parents = yield bimObj.getParents(Constant_1.GEO_REFERENCE_ROOM_RELATION);
-            return parents[0];
-        }
-    });
+async function getRoomNodeFromSelectFloor() {
+    const bimObj = await getFloorSelectedBimObj();
+    if (bimObj) {
+        const parents = await bimObj.getParents(Constant_1.GEO_REFERENCE_ROOM_RELATION);
+        return parents[0];
+    }
 }
-function getFloorSelectedBimObj() {
-    return __awaiter(this, void 0, void 0, function* () {
-        const aggregateSelection = (0, utils_1.getViewer)().getAggregateSelection();
-        const { model, dbid } = get1stDbidFromAggre(aggregateSelection);
-        if (!model && !dbid)
-            return;
-        const bimFileId = getBimFileIdByModelId(model.id);
-        const bimContext = yield (0, utils_1.getBimContextByBimFileId)(bimFileId);
-        const bimobjs = yield bimContext.getChildren(Constant_1.GEO_EQUIPMENT_RELATION);
-        for (const bimObj of bimobjs) {
-            if (bimObj.info.dbid.get() === dbid)
-                return bimObj;
-        }
-    });
+async function getFloorSelectedBimObj() {
+    const aggregateSelection = (0, utils_1.getViewer)().getAggregateSelection();
+    const { model, dbid } = get1stDbidFromAggre(aggregateSelection);
+    if (!model && !dbid)
+        return;
+    const bimFileId = getBimFileIdByModelId(model.id);
+    const bimContext = await (0, utils_1.getBimContextByBimFileId)(bimFileId);
+    const bimobjs = await bimContext.getChildren(Constant_1.GEO_EQUIPMENT_RELATION);
+    for (const bimObj of bimobjs) {
+        if (bimObj.info.dbid.get() === dbid)
+            return bimObj;
+    }
 }
 function get1stDbidFromAggre(aggregateSelection) {
     for (const { model, selection } of aggregateSelection) {

@@ -22,69 +22,58 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getSpatialTree = getSpatialTree;
 exports.pushToAggregateSetDbidByBimFileId = pushToAggregateSetDbidByBimFileId;
 const Constant_1 = require("../../../Constant");
 const utils_1 = require("../../utils");
-function getSpatialTree() {
-    return __awaiter(this, void 0, void 0, function* () {
-        const graph = (0, utils_1.getGraph)();
-        const spatialContext = yield (0, utils_1.getContextSpatial)(graph);
-        const buildings = yield spatialContext.getChildrenInContext(spatialContext);
-        const proms = buildings.map((building) => __awaiter(this, void 0, void 0, function* () {
-            const floors = yield building.getChildrenInContext(spatialContext);
-            const buildingChildren = floors.map((floor) => __awaiter(this, void 0, void 0, function* () {
-                const rooms = yield floor.getChildrenInContext(spatialContext);
-                const roomDatas = rooms.map((room) => __awaiter(this, void 0, void 0, function* () {
-                    (0, utils_1.addNodeGraphService)(room);
-                    // to preload roomrefs
-                    room.getChildren(Constant_1.GEO_REFERENCE_ROOM_RELATION);
-                    // const roomRefs = await room.getChildren(GEO_REFERENCE_ROOM_RELATION);
-                    // const aggrData = [];
-                    // for (const roomRef of roomRefs) {
-                    //   pushToAggregateSetDbidByBimFileId(
-                    //     aggrData,
-                    //     roomRef.info.dbid.get(),
-                    //     roomRef.info.bimFileId.get()
-                    //   );
-                    // }
-                    return {
-                        type: 'room',
-                        id: room.info.id.get(),
-                        name: room.info.name.get(),
-                        server_id: room._server_id,
-                        children: [],
-                        // data: aggrData,
-                    };
-                }));
+async function getSpatialTree() {
+    const graph = (0, utils_1.getGraph)();
+    const spatialContext = await (0, utils_1.getContextSpatial)(graph);
+    const buildings = await spatialContext.getChildrenInContext(spatialContext);
+    const proms = buildings.map(async (building) => {
+        const floors = await building.getChildrenInContext(spatialContext);
+        const buildingChildren = floors.map(async (floor) => {
+            const rooms = await floor.getChildrenInContext(spatialContext);
+            const roomDatas = rooms.map(async (room) => {
+                (0, utils_1.addNodeGraphService)(room);
+                // to preload roomrefs
+                room.getChildren(Constant_1.GEO_REFERENCE_ROOM_RELATION);
+                // const roomRefs = await room.getChildren(GEO_REFERENCE_ROOM_RELATION);
+                // const aggrData = [];
+                // for (const roomRef of roomRefs) {
+                //   pushToAggregateSetDbidByBimFileId(
+                //     aggrData,
+                //     roomRef.info.dbid.get(),
+                //     roomRef.info.bimFileId.get()
+                //   );
+                // }
                 return {
-                    type: 'floor',
-                    id: floor.info.id.get(),
-                    name: floor.info.name.get(),
-                    server_id: floor._server_id,
-                    children: yield Promise.all(roomDatas),
+                    type: 'room',
+                    id: room.info.id.get(),
+                    name: room.info.name.get(),
+                    server_id: room._server_id,
+                    children: [],
+                    // data: aggrData,
                 };
-            }));
+            });
             return {
-                type: 'building',
-                id: building.info.id.get(),
-                name: building.info.name.get(),
-                server_id: building._server_id,
-                children: yield Promise.all(buildingChildren),
+                type: 'floor',
+                id: floor.info.id.get(),
+                name: floor.info.name.get(),
+                server_id: floor._server_id,
+                children: await Promise.all(roomDatas),
             };
-        }));
-        return Promise.all(proms);
+        });
+        return {
+            type: 'building',
+            id: building.info.id.get(),
+            name: building.info.name.get(),
+            server_id: building._server_id,
+            children: await Promise.all(buildingChildren),
+        };
     });
+    return Promise.all(proms);
 }
 function pushToAggregateSetDbidByBimFileId(targetArray, id, bimFileId) {
     if (id === -1)

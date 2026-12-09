@@ -22,50 +22,39 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.mergeManualAssignArchiFloor = mergeManualAssignArchiFloor;
 const floorArchiHasChildren_1 = require("./floorArchiHasChildren");
 const getFloorFromContext_1 = require("./getFloorFromContext");
-function mergeManualAssignArchiFloor(archiData, manualAssingment, context, buildingServerId) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const mapFloor = new Map();
-        const toCreate = [];
-        for (const extId in archiData) {
-            if (Object.prototype.hasOwnProperty.call(archiData, extId)) {
-                const floorArchi = archiData[extId];
-                if ((0, floorArchiHasChildren_1.floorArchiHasChildren)(floorArchi)) {
-                    const floorNode = yield (0, getFloorFromContext_1.getFloorFromContext)(context, floorArchi, manualAssingment, buildingServerId);
-                    if (floorNode)
-                        pushToMapArray(mapFloor, floorNode, floorArchi);
-                    else {
-                        toCreate.push(floorArchi);
-                    }
+async function mergeManualAssignArchiFloor(archiData, manualAssingment, context, buildingServerId) {
+    const mapFloor = new Map();
+    const toCreate = [];
+    for (const extId in archiData) {
+        if (Object.prototype.hasOwnProperty.call(archiData, extId)) {
+            const floorArchi = archiData[extId];
+            if ((0, floorArchiHasChildren_1.floorArchiHasChildren)(floorArchi)) {
+                const floorNode = await (0, getFloorFromContext_1.getFloorFromContext)(context, floorArchi, manualAssingment, buildingServerId);
+                if (floorNode)
+                    pushToMapArray(mapFloor, floorNode, floorArchi);
+                else {
+                    toCreate.push(floorArchi);
                 }
             }
         }
-        const toCreateFromMap = [];
-        for (const [, floorArchiArr] of mapFloor) {
-            if (floorArchiArr.length <= 1) {
-                toCreateFromMap.push(...floorArchiArr);
-                continue;
-            }
-            let mergedFloor = undefined;
-            for (let idx = 0; idx < floorArchiArr.length; idx++) {
-                const floorArchi = floorArchiArr[idx];
-                mergedFloor = mergeFloorArchi(floorArchi, mergedFloor);
-            }
+    }
+    const toCreateFromMap = [];
+    for (const [, floorArchiArr] of mapFloor) {
+        if (floorArchiArr.length <= 1) {
+            toCreateFromMap.push(...floorArchiArr);
+            continue;
         }
-        return toCreateFromMap.concat(...toCreate);
-    });
+        let mergedFloor = undefined;
+        for (let idx = 0; idx < floorArchiArr.length; idx++) {
+            const floorArchi = floorArchiArr[idx];
+            mergedFloor = mergeFloorArchi(floorArchi, mergedFloor);
+        }
+    }
+    return toCreateFromMap.concat(...toCreate);
 }
 function pushToMapArray(map, node, floorArchi) {
     let arr = map.get(node);

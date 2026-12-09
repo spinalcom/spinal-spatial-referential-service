@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -39,21 +30,19 @@ exports.getArchi = getArchi;
 const loadConfig_1 = require("../../scripts/loadConfig");
 const loadBimFile_1 = require("../../scripts/loadBimFile");
 const createFctGetArchi_1 = __importDefault(require("../../../createFctGetArchi"));
-function getArchi(graph, configName, bimFile, viewer) {
-    return __awaiter(this, void 0, void 0, function* () {
-        // load config ny name
-        const configModel = yield (0, loadConfig_1.loadConfig)(graph);
-        const config = configModel.getConfig(configName);
-        // load BIMFILE
-        const model = yield (0, loadBimFile_1.loadBimFile)(bimFile, viewer);
-        // get Archi
-        const fct = (0, createFctGetArchi_1.default)(config.get());
-        const modelArchi = yield model
-            .getPropertyDb()
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-ignore
-            .executeUserFunction(fct);
-        return modelArchi;
-    });
+async function getArchi(graph, configName, bimFile, viewer) {
+    // load config ny name
+    const configModel = await (0, loadConfig_1.loadConfig)(graph);
+    const config = configModel.getConfig(configName);
+    // load BIMFILE
+    const model = await (0, loadBimFile_1.loadBimFile)(bimFile, viewer);
+    // get Archi
+    const fct = (0, createFctGetArchi_1.default)(config.get());
+    const modelArchi = await model
+        .getPropertyDb()
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        .executeUserFunction(fct);
+    return modelArchi;
 }
 //# sourceMappingURL=getArchi.js.map

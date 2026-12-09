@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -53,33 +44,29 @@ class AbstractEntityManager {
      * @param relationName {string}
      * @param relationType {string}
      */
-    addChild(contextId, parentId, childId, relationName, relationType) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const parentChild = yield spinal_env_viewer_graph_service_1.SpinalGraphService.getChildren(parentId, [relationName]);
-            if (typeof parentChild !== 'undefined')
-                for (let i = 0; i < parentChild.length; i++) {
-                    const brother = parentChild[i];
-                    if (brother.id.get() === childId)
-                        return brother;
-                }
-            return spinal_env_viewer_graph_service_1.SpinalGraphService.addChildInContext(parentId, childId, contextId, relationName, relationType).then((node) => spinal_env_viewer_graph_service_1.SpinalGraphService.getNode(node.info.id.get()));
-        });
+    async addChild(contextId, parentId, childId, relationName, relationType) {
+        const parentChild = await spinal_env_viewer_graph_service_1.SpinalGraphService.getChildren(parentId, [relationName]);
+        if (typeof parentChild !== 'undefined')
+            for (let i = 0; i < parentChild.length; i++) {
+                const brother = parentChild[i];
+                if (brother.id.get() === childId)
+                    return brother;
+            }
+        return spinal_env_viewer_graph_service_1.SpinalGraphService.addChildInContext(parentId, childId, contextId, relationName, relationType).then((node) => spinal_env_viewer_graph_service_1.SpinalGraphService.getNode(node.info.id.get()));
     }
     /**
      * Delete the entity
      * @param entityId {string} id of the entity
      * @returns true if the entity has been deleted false otherwise
      */
-    delete(entityId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const roomNode = yield spinal_env_viewer_graph_service_1.SpinalGraphService.getNodeAsync(entityId);
-            const parent = yield this.getParents(roomNode);
-            if (typeof parent === 'undefined')
-                return false;
-            const removed = yield spinal_env_viewer_graph_service_1.SpinalGraphService.removeChild(parent.info.id.get(), entityId, spinal_env_viewer_context_geographic_service_1.default.constants.ROOM_RELATION, spinal_env_viewer_graph_service_1.SPINAL_RELATION_TYPE);
-            yield this.invalidObjectManager.addObject(entityId);
-            return removed;
-        });
+    async delete(entityId) {
+        const roomNode = await spinal_env_viewer_graph_service_1.SpinalGraphService.getNodeAsync(entityId);
+        const parent = await this.getParents(roomNode);
+        if (typeof parent === 'undefined')
+            return false;
+        const removed = await spinal_env_viewer_graph_service_1.SpinalGraphService.removeChild(parent.info.id.get(), entityId, spinal_env_viewer_context_geographic_service_1.default.constants.ROOM_RELATION, spinal_env_viewer_graph_service_1.SPINAL_RELATION_TYPE);
+        await this.invalidObjectManager.addObject(entityId);
+        return removed;
     }
     addBimObject(contextId, parentId, dbId, objectName, model) {
         // @ts-ignore
@@ -95,19 +82,17 @@ class AbstractEntityManager {
      * @param attributes
      * @param properties
      */
-    addAttribute(node, attributes) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let proms = [];
-            let category = yield spinal_env_viewer_plugin_documentation_service_1.serviceDocumentation.getCategoryByName(node, 'Spatial');
-            if (typeof category === 'undefined') {
-                category = yield spinal_env_viewer_plugin_documentation_service_1.serviceDocumentation.addCategoryAttribute(node, 'Spatial');
-            }
-            for (let i = 0; i < attributes.length; i++) {
-                const prop = attributes[i];
-                proms.push(spinal_env_viewer_plugin_documentation_service_1.serviceDocumentation.addAttributeByCategory(node, category, prop.name, prop.value));
-            }
-            return Promise.all(proms);
-        });
+    async addAttribute(node, attributes) {
+        let proms = [];
+        let category = await spinal_env_viewer_plugin_documentation_service_1.serviceDocumentation.getCategoryByName(node, 'Spatial');
+        if (typeof category === 'undefined') {
+            category = await spinal_env_viewer_plugin_documentation_service_1.serviceDocumentation.addCategoryAttribute(node, 'Spatial');
+        }
+        for (let i = 0; i < attributes.length; i++) {
+            const prop = attributes[i];
+            proms.push(spinal_env_viewer_plugin_documentation_service_1.serviceDocumentation.addAttributeByCategory(node, category, prop.name, prop.value));
+        }
+        return Promise.all(proms);
     }
     /**
      * Get the entity for entityId

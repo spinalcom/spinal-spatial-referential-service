@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.raycastItemToMesh = raycastItemToMesh;
 exports.getCenterObjects = getCenterObjects;
@@ -42,20 +33,18 @@ const getFragIds_1 = require("../../utils/getFragIds");
 // raycast job don't use webworker
 const raycastJob_1 = require("../rayUtils/raycastJob");
 // also raycast job but use webworker
-function raycastItemToMesh(from_1, to_1) {
-    return __awaiter(this, arguments, void 0, function* (from, to, viewer = (0, utils_1.getViewer)()) {
-        try {
-            const [centerPoints, geometries] = yield Promise.all([
-                getCenterObjects(from, viewer),
-                getMeshsData(to, viewer),
-            ]);
-            return (0, raycastJob_1.raycastJob)({ centerPoints, geometries });
-        }
-        catch (e) {
-            console.error(e);
-            throw e;
-        }
-    });
+async function raycastItemToMesh(from, to, viewer = (0, utils_1.getViewer)()) {
+    try {
+        const [centerPoints, geometries] = await Promise.all([
+            getCenterObjects(from, viewer),
+            getMeshsData(to, viewer),
+        ]);
+        return (0, raycastJob_1.raycastJob)({ centerPoints, geometries });
+    }
+    catch (e) {
+        console.error(e);
+        throw e;
+    }
 }
 function getCenterObjects(array, viewer) {
     const res = [];
@@ -68,68 +57,62 @@ function getCenterObjects(array, viewer) {
     }
     return Promise.all(res);
 }
-function getCenter(dbId, offset, model, viewer, levelDbId) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const { matrixWorld, bbox } = yield (0, utils_1.getBBoxAndMatrix)(dbId, model, viewer);
+async function getCenter(dbId, offset, model, viewer, levelDbId) {
+    const { matrixWorld, bbox } = await (0, utils_1.getBBoxAndMatrix)(dbId, model, viewer);
+    const center = new THREE.Vector3();
+    bbox.getCenter(center);
+    return {
+        dbId,
+        modelId: model.id,
+        center: (0, getPointOffset_1.getPointOffset)(center, offset, matrixWorld),
+        levelDbId,
+    };
+}
+async function getMeshsData(array, viewer) {
+    const res = [];
+    for (const { model, dbId } of array) {
+        for (const dbIdItem of dbId) {
+            res.push(getMesh(dbIdItem, model, viewer));
+        }
+    }
+    const tmp = await Promise.all(res);
+    return tmp.filter((item) => {
+        return item != null;
+    });
+}
+async function getMesh(dbIdItem, model, viewer) {
+    try {
+        const ids = await (0, getFragIds_1.getFragIds)(dbIdItem, model);
+        const meshs = ids.map((fragId) => viewer.impl.getRenderProxy(model, fragId));
+        const bbox = (0, getModifiedWorldBoundingBox_1.getModifiedWorldBoundingBox)(ids, model);
         const center = new THREE.Vector3();
         bbox.getCenter(center);
-        return {
-            dbId,
-            modelId: model.id,
-            center: (0, getPointOffset_1.getPointOffset)(center, offset, matrixWorld),
-            levelDbId,
-        };
-    });
-}
-function getMeshsData(array, viewer) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const res = [];
-        for (const { model, dbId } of array) {
-            for (const dbIdItem of dbId) {
-                res.push(getMesh(dbIdItem, model, viewer));
-            }
-        }
-        const tmp = yield Promise.all(res);
-        return tmp.filter((item) => {
-            return item != null;
-        });
-    });
-}
-function getMesh(dbIdItem, model, viewer) {
-    return __awaiter(this, void 0, void 0, function* () {
-        try {
-            const ids = yield (0, getFragIds_1.getFragIds)(dbIdItem, model);
-            const meshs = ids.map((fragId) => viewer.impl.getRenderProxy(model, fragId));
-            const bbox = (0, getModifiedWorldBoundingBox_1.getModifiedWorldBoundingBox)(ids, model);
-            const center = new THREE.Vector3();
-            bbox.getCenter(center);
-            const dataMesh = meshs.map((mesh) => {
-                return {
-                    geometry: {
-                        vb: mesh.geometry.vb,
-                        vblayout: mesh.geometry.vblayout,
-                        attributes: mesh.geometry.attributes,
-                        ib: mesh.geometry.ib,
-                        indices: mesh.geometry.indices,
-                        index: mesh.geometry.index,
-                        offsets: mesh.geometry.offsets,
-                        vbstride: mesh.geometry.vbstride,
-                    },
-                    matrixWorld: mesh.matrixWorld,
-                    center,
-                    bbox,
-                };
-            });
+        const dataMesh = meshs.map((mesh) => {
             return {
-                dataMesh,
-                dbId: dbIdItem,
-                modelId: model.id,
+                geometry: {
+                    vb: mesh.geometry.vb,
+                    vblayout: mesh.geometry.vblayout,
+                    attributes: mesh.geometry.attributes,
+                    ib: mesh.geometry.ib,
+                    indices: mesh.geometry.indices,
+                    index: mesh.geometry.index,
+                    offsets: mesh.geometry.offsets,
+                    vbstride: mesh.geometry.vbstride,
+                },
+                matrixWorld: mesh.matrixWorld,
+                center,
+                bbox,
             };
-        }
-        catch (e) {
-            console.log('getMeshsData no fragId in', dbIdItem);
-            return null;
-        }
-    });
+        });
+        return {
+            dataMesh,
+            dbId: dbIdItem,
+            modelId: model.id,
+        };
+    }
+    catch (e) {
+        console.log('getMeshsData no fragId in', dbIdItem);
+        return null;
+    }
 }
 //# sourceMappingURL=raycastItemToMesh.js.map

@@ -22,32 +22,21 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getBBoxAndMatrixs = getBBoxAndMatrixs;
 const getModelByModelId_1 = require("./getModelByModelId");
 const getBBoxAndMatrix_1 = require("./getBBoxAndMatrix");
-function getBBoxAndMatrixs(current, viewer) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const prom = [];
-        for (const item of current.itemToShow) {
-            if (typeof item.meshs === 'undefined' || typeof item.bbox === 'undefined') {
-                const model = (0, getModelByModelId_1.getModelByModelId)(item.modelId);
-                prom.push((0, getBBoxAndMatrix_1.getBBoxAndMatrix)(item.dbId, model, viewer).then(({ matrixWorld, bbox }) => {
-                    item.matrixWorld = matrixWorld;
-                    item.bbox = bbox;
-                }));
-            }
+async function getBBoxAndMatrixs(current, viewer) {
+    const prom = [];
+    for (const item of current.itemToShow) {
+        if (typeof item.meshs === 'undefined' || typeof item.bbox === 'undefined') {
+            const model = (0, getModelByModelId_1.getModelByModelId)(item.modelId);
+            prom.push((0, getBBoxAndMatrix_1.getBBoxAndMatrix)(item.dbId, model, viewer).then(({ matrixWorld, bbox }) => {
+                item.matrixWorld = matrixWorld;
+                item.bbox = bbox;
+            }));
         }
-        yield Promise.all(prom);
-    });
+    }
+    await Promise.all(prom);
 }
 //# sourceMappingURL=getBBoxAndMatrixs.js.map

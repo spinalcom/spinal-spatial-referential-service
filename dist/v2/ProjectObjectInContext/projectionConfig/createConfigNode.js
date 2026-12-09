@@ -22,27 +22,16 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createConfigNode = createConfigNode;
 const spinal_model_graph_1 = require("spinal-model-graph");
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
 const constant_1 = require("../../constant");
-function createConfigNode(context, item) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const config = new spinal_core_connectorjs_1.Lst();
-        const configNode = new spinal_model_graph_1.SpinalNode(item.name, constant_1.PROJECTION_CONFIG_TYPE, config);
-        configNode.info.add_attr('uid', item.uid);
-        context.addChild(configNode, constant_1.PROJECTION_CONFIG_RELATION, constant_1.PROJECTION_CONFIG_RELATION_TYPE);
-        return config;
-    });
+async function createConfigNode(context, item) {
+    const config = new spinal_core_connectorjs_1.Lst();
+    const configNode = new spinal_model_graph_1.SpinalNode(item.name, constant_1.PROJECTION_CONFIG_TYPE, config);
+    configNode.info.add_attr('uid', item.uid);
+    context.addChild(configNode, constant_1.PROJECTION_CONFIG_RELATION, constant_1.PROJECTION_CONFIG_RELATION_TYPE);
+    return config;
 }
 //# sourceMappingURL=createConfigNode.js.map

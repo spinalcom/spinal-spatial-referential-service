@@ -1,13 +1,15 @@
 {
   "compilerOptions": {
-    "target": "es2015",
-    "module": "commonjs",
+    "target": "ES2019",
+    "module": "node20",
+    "moduleResolution": "nodenext",
+    "rootDir": "src",
     "outDir": "dist",
     "declaration": true,
     "declarationDir": "./declarations",
     "sourceMap": true,
-    "moduleResolution": "node",
-    "esModuleInterop": true,
+    "strict": false,
+    "types": ["forge-viewer"],
     "resolveJsonModule": true,
     "skipLibCheck": true
   },

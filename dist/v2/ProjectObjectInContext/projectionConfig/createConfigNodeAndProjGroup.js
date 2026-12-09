@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createConfigNodeAndProjGroup = createConfigNodeAndProjGroup;
 const ProjectionGroupConfig_1 = require("../ProjectionItem/ProjectionGroupConfig");
@@ -38,15 +29,13 @@ const spinal_model_graph_1 = require("spinal-model-graph");
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
 const constant_1 = require("../../constant");
 const utils_1 = require("../../utils");
-function createConfigNodeAndProjGroup(context, name) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const config = new spinal_core_connectorjs_1.Lst();
-        const configNode = new spinal_model_graph_1.SpinalNode(name, constant_1.PROJECTION_CONFIG_TYPE, config);
-        context.addChild(configNode, constant_1.PROJECTION_CONFIG_RELATION, constant_1.PROJECTION_CONFIG_RELATION_TYPE);
-        yield (0, utils_1.waitGetServerId)(configNode);
-        const cfgGroup = new ProjectionGroupConfig_1.ProjectionGroupConfig(name, configNode._server_id);
-        configNode.info.add_attr('uid', cfgGroup.uid);
-        return cfgGroup;
-    });
+async function createConfigNodeAndProjGroup(context, name) {
+    const config = new spinal_core_connectorjs_1.Lst();
+    const configNode = new spinal_model_graph_1.SpinalNode(name, constant_1.PROJECTION_CONFIG_TYPE, config);
+    context.addChild(configNode, constant_1.PROJECTION_CONFIG_RELATION, constant_1.PROJECTION_CONFIG_RELATION_TYPE);
+    await (0, utils_1.waitGetServerId)(configNode);
+    const cfgGroup = new ProjectionGroupConfig_1.ProjectionGroupConfig(name, configNode._server_id);
+    configNode.info.add_attr('uid', cfgGroup.uid);
+    return cfgGroup;
 }
 //# sourceMappingURL=createConfigNodeAndProjGroup.js.map

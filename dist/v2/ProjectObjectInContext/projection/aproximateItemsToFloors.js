@@ -55,15 +55,6 @@ var __importStar = (this && this.__importStar) || (function () {
         return result;
     };
 })();
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.aproximateItemsToFloors = aproximateItemsToFloors;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -71,76 +62,70 @@ const utils_1 = require("../../utils");
 const raycastItemToMesh_1 = require("./raycastItemToMesh");
 const enumMeshTriangles_1 = require("./../rayUtils/enumMeshTriangles");
 const THREE = __importStar(require("three")); // uncomment for worker usage
-function aproximateItemsToFloors(itemsToAproximate, roomRefsByFloor, configFloorProjections) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const meshesByFloorNodeId = {};
-        const promises = Object.entries(roomRefsByFloor).map((_a) => __awaiter(this, [_a], void 0, function* ([floorNodeId, aggre]) {
-            meshesByFloorNodeId[floorNodeId] = yield (0, raycastItemToMesh_1.getMeshsData)(aggre, (0, utils_1.getViewer)());
-        }));
-        const centerObjects = yield (0, raycastItemToMesh_1.getCenterObjects)(itemsToAproximate, (0, utils_1.getViewer)());
-        yield Promise.all(promises);
-        return yield aproximateItemsToFloorsJob(centerObjects, meshesByFloorNodeId, configFloorProjections);
+async function aproximateItemsToFloors(itemsToAproximate, roomRefsByFloor, configFloorProjections) {
+    const meshesByFloorNodeId = {};
+    const promises = Object.entries(roomRefsByFloor).map(async ([floorNodeId, aggre]) => {
+        meshesByFloorNodeId[floorNodeId] = await (0, raycastItemToMesh_1.getMeshsData)(aggre, (0, utils_1.getViewer)());
     });
+    const centerObjects = await (0, raycastItemToMesh_1.getCenterObjects)(itemsToAproximate, (0, utils_1.getViewer)());
+    await Promise.all(promises);
+    return await aproximateItemsToFloorsJob(centerObjects, meshesByFloorNodeId, configFloorProjections);
 }
-function aproximateItemsToFloorsJob(centerObjects, meshesByFloorNodeId, configFloorProjections) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const res = [];
-        const triangle = new THREE.Triangle();
-        for (const centerPoint of centerObjects) {
-            const floorNodeId = yield getFloorNodeIdByLevelDbIdAndModel(centerPoint.levelDbId, centerPoint.modelId, configFloorProjections);
-            const intersectionsObjs = meshesByFloorNodeId[floorNodeId];
-            if (!intersectionsObjs)
-                continue;
-            let dbObjIntersection = null;
-            const closestPoint = new THREE.Vector3();
-            for (const intersectionObjs of intersectionsObjs) {
-                for (const mesh of intersectionObjs.dataMesh) {
-                    (0, enumMeshTriangles_1.enumMeshTriangles)(mesh.geometry, (vA, vB, vC) => {
-                        // @ts-ignore
-                        triangle.set(vA, vB, vC);
-                        // @ts-ignore
-                        triangle.closestPointToPoint(centerPoint.center, closestPoint);
-                        // if closestPoint is above centerPoint z, skip
-                        // allow to filter objects with wrong elevation
-                        if (closestPoint.z > centerPoint.center.z)
-                            return;
-                        const distance = centerPoint.center.distanceTo(closestPoint);
-                        // if dbObjIntersection don't exist or distance > to old distance
-                        if (!dbObjIntersection ||
-                            (dbObjIntersection &&
-                                dbObjIntersection.intersections.distance > distance)) {
-                            dbObjIntersection = {
-                                origin: centerPoint,
-                                intersections: {
-                                    distance,
-                                    modelId: intersectionObjs.modelId,
-                                    dbId: intersectionObjs.dbId,
-                                },
-                            };
-                        }
-                    });
-                }
-            }
-            if (dbObjIntersection) {
-                res.push(dbObjIntersection);
+async function aproximateItemsToFloorsJob(centerObjects, meshesByFloorNodeId, configFloorProjections) {
+    const res = [];
+    const triangle = new THREE.Triangle();
+    for (const centerPoint of centerObjects) {
+        const floorNodeId = await getFloorNodeIdByLevelDbIdAndModel(centerPoint.levelDbId, centerPoint.modelId, configFloorProjections);
+        const intersectionsObjs = meshesByFloorNodeId[floorNodeId];
+        if (!intersectionsObjs)
+            continue;
+        let dbObjIntersection = null;
+        const closestPoint = new THREE.Vector3();
+        for (const intersectionObjs of intersectionsObjs) {
+            for (const mesh of intersectionObjs.dataMesh) {
+                (0, enumMeshTriangles_1.enumMeshTriangles)(mesh.geometry, (vA, vB, vC) => {
+                    // @ts-ignore
+                    triangle.set(vA, vB, vC);
+                    // @ts-ignore
+                    triangle.closestPointToPoint(centerPoint.center, closestPoint);
+                    // if closestPoint is above centerPoint z, skip
+                    // allow to filter objects with wrong elevation
+                    if (closestPoint.z > centerPoint.center.z)
+                        return;
+                    const distance = centerPoint.center.distanceTo(closestPoint);
+                    // if dbObjIntersection don't exist or distance > to old distance
+                    if (!dbObjIntersection ||
+                        (dbObjIntersection &&
+                            dbObjIntersection.intersections.distance > distance)) {
+                        dbObjIntersection = {
+                            origin: centerPoint,
+                            intersections: {
+                                distance,
+                                modelId: intersectionObjs.modelId,
+                                dbId: intersectionObjs.dbId,
+                            },
+                        };
+                    }
+                });
             }
         }
-        return res;
-    });
+        if (dbObjIntersection) {
+            res.push(dbObjIntersection);
+        }
+    }
+    return res;
 }
-function getFloorNodeIdByLevelDbIdAndModel(levelDbId, modelId, configFloorProjections) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const bimFileId = (0, utils_1.getBimFileIdByModelId)(modelId);
-        for (const configFloorProjection of configFloorProjections) {
-            for (const floorData of configFloorProjection.floorData) {
-                if (floorData.bimFileId === bimFileId &&
-                    floorData.floorDbId === levelDbId) {
-                    const floorServerId = configFloorProjection.floorId;
-                    const item = spinal_core_connectorjs_1.FileSystem._objects[floorServerId];
-                    return item.info.id.get();
-                }
+async function getFloorNodeIdByLevelDbIdAndModel(levelDbId, modelId, configFloorProjections) {
+    const bimFileId = (0, utils_1.getBimFileIdByModelId)(modelId);
+    for (const configFloorProjection of configFloorProjections) {
+        for (const floorData of configFloorProjection.floorData) {
+            if (floorData.bimFileId === bimFileId &&
+                floorData.floorDbId === levelDbId) {
+                const floorServerId = configFloorProjection.floorId;
+                const item = spinal_core_connectorjs_1.FileSystem._objects[floorServerId];
+                return item.info.id.get();
             }
         }
-    });
+    }
 }
 //# sourceMappingURL=aproximateItemsToFloors.js.map

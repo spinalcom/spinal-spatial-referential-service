@@ -21,18 +21,26 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-const { resolve } = require('path');
-module.exports = {
-  extends: ['eslint:recommended', "plugin:@typescript-eslint/recommended"],
-  parser: '@typescript-eslint/parser',
-  plugins: ['@typescript-eslint'],
-  "parserOptions": {
-    "ecmaVersion": 2020,
-    "project": [resolve(__dirname, "./tsconfig.json")],
-    "sourceType": "module"
-  },
-  root: true,
-  "rules": {
-    "@typescript-eslint/await-thenable": "warn",
-  },
-};
+const { defineConfig } = require('eslint/config');
+const js = require('@eslint/js');
+const tseslint = require('typescript-eslint');
+
+module.exports = defineConfig(
+  { ignores: ['dist/', 'declarations/', 'node_modules/'] },
+  js.configs.recommended,
+  tseslint.configs.recommended,
+  {
+    files: ['src/**/*.ts'],
+    languageOptions: {
+      ecmaVersion: 2020,
+      sourceType: 'module',
+      parserOptions: {
+        project: ['./tsconfig.json'],
+        tsconfigRootDir: __dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/await-thenable': 'warn',
+    },
+  }
+);

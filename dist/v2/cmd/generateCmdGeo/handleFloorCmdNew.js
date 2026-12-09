@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.handleFloorCmdNew = handleFloorCmdNew;
 const transformArchi_1 = require("../../scripts/transformArchi");
@@ -38,27 +29,23 @@ const guid_1 = require("../../utils/guid");
 const isInSkipList_1 = require("../../utils/archi/isInSkipList");
 const getRefCmd_1 = require("./getRefCmd");
 const getRoomCmd_1 = require("./getRoomCmd");
-function handleFloorCmdNew(floorData, parentNodeId, bimFileId, skipList, refContext, contextId, floors, floorRefs, rooms, roomRefs) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const floorCmd = getFloorCmdNew(floorData, parentNodeId, bimFileId, contextId);
-        // floor ref structs
-        getFloorRefCmdNew(floorData.floorArchi.structures, floorCmd.id, bimFileId, floorRefs);
-        // rooms
-        yield getFloorRoomsCmdNew(floorData, floorCmd, bimFileId, skipList, refContext, contextId, rooms, roomRefs);
-        floors.push(floorCmd);
-    });
+async function handleFloorCmdNew(floorData, parentNodeId, bimFileId, skipList, refContext, contextId, floors, floorRefs, rooms, roomRefs) {
+    const floorCmd = getFloorCmdNew(floorData, parentNodeId, bimFileId, contextId);
+    // floor ref structs
+    getFloorRefCmdNew(floorData.floorArchi.structures, floorCmd.id, bimFileId, floorRefs);
+    // rooms
+    await getFloorRoomsCmdNew(floorData, floorCmd, bimFileId, skipList, refContext, contextId, rooms, roomRefs);
+    floors.push(floorCmd);
 }
-function getFloorRoomsCmdNew(floorData, floorCmd, bimFileId, skipList, refContext, contextId, roomCmds, roomRefCmds) {
-    return __awaiter(this, void 0, void 0, function* () {
-        for (const floorExtId in floorData.floorArchi.children) {
-            if (Object.prototype.hasOwnProperty.call(floorData.floorArchi.children, floorExtId)) {
-                const roomArchi = floorData.floorArchi.children[floorExtId];
-                if ((0, isInSkipList_1.isInSkipList)(skipList, roomArchi.properties.externalId))
-                    continue;
-                yield (0, getRoomCmd_1.getRoomCmd)(roomArchi, floorCmd.id, bimFileId, roomCmds, roomRefCmds, refContext, contextId);
-            }
+async function getFloorRoomsCmdNew(floorData, floorCmd, bimFileId, skipList, refContext, contextId, roomCmds, roomRefCmds) {
+    for (const floorExtId in floorData.floorArchi.children) {
+        if (Object.prototype.hasOwnProperty.call(floorData.floorArchi.children, floorExtId)) {
+            const roomArchi = floorData.floorArchi.children[floorExtId];
+            if ((0, isInSkipList_1.isInSkipList)(skipList, roomArchi.properties.externalId))
+                continue;
+            await (0, getRoomCmd_1.getRoomCmd)(roomArchi, floorCmd.id, bimFileId, roomCmds, roomRefCmds, refContext, contextId);
         }
-    });
+    }
 }
 function getFloorRefCmdNew(structures, floorId, bimFileId, floorRefs) {
     for (const RefExtId in structures) {

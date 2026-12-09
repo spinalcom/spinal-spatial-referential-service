@@ -22,26 +22,15 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getCenterPos = getCenterPos;
 const utils_1 = require("../../utils");
-function getCenterPos(auProp) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const model = (0, utils_1.getModelByModelId)(auProp.modelId);
-        const fragIds = yield (0, utils_1.getFragIds)(auProp.dbId, model);
-        const bbox = (0, utils_1.getWorldBoundingBox)(fragIds, model);
-        const center = new THREE.Vector3();
-        bbox.getCenter(center);
-        return `${center.x};${center.y};${center.z}`;
-    });
+async function getCenterPos(auProp) {
+    const model = (0, utils_1.getModelByModelId)(auProp.modelId);
+    const fragIds = await (0, utils_1.getFragIds)(auProp.dbId, model);
+    const bbox = (0, utils_1.getWorldBoundingBox)(fragIds, model);
+    const center = new THREE.Vector3();
+    bbox.getCenter(center);
+    return `${center.x};${center.y};${center.z}`;
 }
 //# sourceMappingURL=getCenterPos.js.map

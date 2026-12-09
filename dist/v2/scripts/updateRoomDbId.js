@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.updateRoomDbId = updateRoomDbId;
 const getContextSpatial_1 = require("../utils/getContextSpatial");
@@ -47,29 +38,27 @@ function updateDbId(spinalNode) {
         }
     }
 }
-function updateRoomDbId(graph) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const context = yield (0, getContextSpatial_1.getContextSpatial)(graph);
-        const buildings = yield context.getChildrenInContext(context);
-        for (const building of buildings) {
-            const floors = yield building.getChildrenInContext(context);
-            for (const floor of floors) {
-                const [floorRefObjs, rooms] = yield Promise.all([
-                    floor.getChildren(Constant_1.GEO_REFERENCE_RELATION),
-                    floor.getChildrenInContext(context),
-                ]);
-                for (const floorRefObj of floorRefObjs) {
-                    updateDbId(floorRefObj);
-                }
-                for (const room of rooms) {
-                    updateDbId(room);
-                    const refsRoom = yield room.getChildren(Constant_1.GEO_REFERENCE_ROOM_RELATION);
-                    for (const ref of refsRoom) {
-                        updateDbId(ref);
-                    }
+async function updateRoomDbId(graph) {
+    const context = await (0, getContextSpatial_1.getContextSpatial)(graph);
+    const buildings = await context.getChildrenInContext(context);
+    for (const building of buildings) {
+        const floors = await building.getChildrenInContext(context);
+        for (const floor of floors) {
+            const [floorRefObjs, rooms] = await Promise.all([
+                floor.getChildren(Constant_1.GEO_REFERENCE_RELATION),
+                floor.getChildrenInContext(context),
+            ]);
+            for (const floorRefObj of floorRefObjs) {
+                updateDbId(floorRefObj);
+            }
+            for (const room of rooms) {
+                updateDbId(room);
+                const refsRoom = await room.getChildren(Constant_1.GEO_REFERENCE_ROOM_RELATION);
+                for (const ref of refsRoom) {
+                    updateDbId(ref);
                 }
             }
         }
-    });
+    }
 }
 //# sourceMappingURL=updateRoomDbId.js.map

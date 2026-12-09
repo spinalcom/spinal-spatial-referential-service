@@ -22,33 +22,22 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getPropItemFromPropPath = getPropItemFromPropPath;
 const getBulkProperties_1 = require("./getBulkProperties");
 const getDbIdChildren_1 = require("./getDbIdChildren");
-function getPropItemFromPropPath(propPath, model) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const tree = model.getInstanceTree();
-        let currDbId = tree.nodeAccess.rootId;
-        let lastFound;
-        for (const nameProp of propPath) {
-            const childrenDbId = (0, getDbIdChildren_1.getDbIdChildren)(tree, currDbId);
-            const childrenProps = yield (0, getBulkProperties_1.getBulkProperties)(model, childrenDbId);
-            lastFound = childrenProps.find((itm) => itm.name === nameProp);
-            if (!lastFound)
-                return undefined;
-            currDbId = lastFound.dbId;
-        }
-        return lastFound ? lastFound : undefined;
-    });
+async function getPropItemFromPropPath(propPath, model) {
+    const tree = model.getInstanceTree();
+    let currDbId = tree.nodeAccess.rootId;
+    let lastFound;
+    for (const nameProp of propPath) {
+        const childrenDbId = (0, getDbIdChildren_1.getDbIdChildren)(tree, currDbId);
+        const childrenProps = await (0, getBulkProperties_1.getBulkProperties)(model, childrenDbId);
+        lastFound = childrenProps.find((itm) => itm.name === nameProp);
+        if (!lastFound)
+            return undefined;
+        currDbId = lastFound.dbId;
+    }
+    return lastFound ? lastFound : undefined;
 }
 //# sourceMappingURL=getPropItemFromPropPath.js.map

@@ -1,13 +1,4 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProjectionGroupModel = void 0;
 /*
@@ -49,39 +40,37 @@ class ProjectionGroupModel extends spinal_core_connectorjs_1.Model {
         this.add_attr('stopAtLeaf', projectionGroup.stopAtLeaf || false);
         this.add_attr('aproximateByLevel', projectionGroup.aproximateByLevel || false);
     }
-    updateData(projectionGroup) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const promises = [];
-            const toDel = [];
-            for (let idx = 0; idx < this.data.length; idx++) {
-                const projItemModel = this.data[idx];
-                const item = projectionGroup.computedData.find((itm) => {
-                    return itm.uid === projItemModel.uid.get();
-                });
-                if (item) {
-                    promises.push(projItemModel.update(item));
-                }
-                else {
-                    toDel.push(projItemModel);
-                }
+    async updateData(projectionGroup) {
+        const promises = [];
+        const toDel = [];
+        for (let idx = 0; idx < this.data.length; idx++) {
+            const projItemModel = this.data[idx];
+            const item = projectionGroup.computedData.find((itm) => {
+                return itm.uid === projItemModel.uid.get();
+            });
+            if (item) {
+                promises.push(projItemModel.update(item));
             }
-            for (const itm of toDel) {
-                this.data.remove_ref(itm);
+            else {
+                toDel.push(projItemModel);
             }
-            // add
-            for (const data of projectionGroup.computedData) {
-                const item = this.data.detect((itm) => {
-                    return itm.uid.get() === data.uid;
-                });
-                if (!item) {
-                    const mod = new ProjectionGroupItemModel_1.ProjectionGroupItemModel(data);
-                    promises.push(mod.update(data));
-                    this.data.push(mod);
-                }
+        }
+        for (const itm of toDel) {
+            this.data.remove_ref(itm);
+        }
+        // add
+        for (const data of projectionGroup.computedData) {
+            const item = this.data.detect((itm) => {
+                return itm.uid.get() === data.uid;
+            });
+            if (!item) {
+                const mod = new ProjectionGroupItemModel_1.ProjectionGroupItemModel(data);
+                promises.push(mod.update(data));
+                this.data.push(mod);
             }
-            yield Promise.all(promises);
-            return this;
-        });
+        }
+        await Promise.all(promises);
+        return this;
     }
     update(projectionGroup) {
         this.name.set(projectionGroup.name);
@@ -102,27 +91,25 @@ class ProjectionGroupModel extends spinal_core_connectorjs_1.Model {
         }
         return this.updateData(projectionGroup);
     }
-    toUxModel() {
-        return __awaiter(this, void 0, void 0, function* () {
-            var _a, _b;
-            const projectionGroup = new ProjectionGroup_1.ProjectionGroup(this.name.get(), ((_a = this.stopAtLeaf) === null || _a === void 0 ? void 0 : _a.get()) || false, ((_b = this.aproximateByLevel) === null || _b === void 0 ? void 0 : _b.get()) || false);
-            projectionGroup.offset = this.offset.get();
-            projectionGroup.uid = this.uid.get();
-            const promises = [];
-            for (const data of this.data) {
-                promises.push(data.toUxModel());
-            }
-            const data = yield Promise.all(promises);
-            for (const { modelId, dbid } of data) {
-                const obj = projectionGroup.data.find((itm) => itm.modelId === modelId);
-                if (obj)
-                    obj.selection.push(dbid);
-                else
-                    projectionGroup.data.push({ modelId, selection: [dbid] });
-            }
-            yield projectionGroup.updateComputed();
-            return projectionGroup;
-        });
+    async toUxModel() {
+        var _a, _b;
+        const projectionGroup = new ProjectionGroup_1.ProjectionGroup(this.name.get(), ((_a = this.stopAtLeaf) === null || _a === void 0 ? void 0 : _a.get()) || false, ((_b = this.aproximateByLevel) === null || _b === void 0 ? void 0 : _b.get()) || false);
+        projectionGroup.offset = this.offset.get();
+        projectionGroup.uid = this.uid.get();
+        const promises = [];
+        for (const data of this.data) {
+            promises.push(data.toUxModel());
+        }
+        const data = await Promise.all(promises);
+        for (const { modelId, dbid } of data) {
+            const obj = projectionGroup.data.find((itm) => itm.modelId === modelId);
+            if (obj)
+                obj.selection.push(dbid);
+            else
+                projectionGroup.data.push({ modelId, selection: [dbid] });
+        }
+        await projectionGroup.updateComputed();
+        return projectionGroup;
     }
 }
 exports.ProjectionGroupModel = ProjectionGroupModel;

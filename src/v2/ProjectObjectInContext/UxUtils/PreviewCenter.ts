@@ -44,7 +44,13 @@ let lineMat: THREE.LineBasicMaterial = null;
 let sceneSphereOverlay: THREE.Scene = null;
 let sceneLineOverlay: THREE.Scene = null;
 let color = '#00ff00';
-export const previewItem = throttle(_previewItem, 1000);
+// typed here so the published .d.ts does not need lodash's types (a devDependency)
+export const previewItem: ((
+  ...args: Parameters<typeof _previewItem>
+) => ReturnType<typeof _previewItem> | undefined) & {
+  cancel(): void;
+  flush(): ReturnType<typeof _previewItem> | undefined;
+} = throttle(_previewItem, 1000);
 
 async function _previewItem(
   item: TProjectionItem,

@@ -22,49 +22,36 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createCmdNotFound = createCmdNotFound;
 const getBulkProperties_1 = require("../../utils/projection/getBulkProperties");
 const getDiffSelection_1 = require("./getDiffSelection");
 const createCmdNotFoundItm_1 = require("./createCmdNotFoundItm");
 const getCenterPos_1 = require("./getCenterPos");
-function createCmdNotFound(intersectRes) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const notFound = (0, getDiffSelection_1.getDiffSelection)(intersectRes);
-        const auProps = yield getItemNames(notFound);
-        const res = [];
-        const proms = auProps.map((auProp) => __awaiter(this, void 0, void 0, function* () {
-            const centerPos = yield (0, getCenterPos_1.getCenterPos)(auProp);
-            (0, createCmdNotFoundItm_1.createCmdNotFoundItm)(res, auProp, centerPos);
-        }));
-        yield Promise.all(proms);
-        return res;
+async function createCmdNotFound(intersectRes) {
+    const notFound = (0, getDiffSelection_1.getDiffSelection)(intersectRes);
+    const auProps = await getItemNames(notFound);
+    const res = [];
+    const proms = auProps.map(async (auProp) => {
+        const centerPos = await (0, getCenterPos_1.getCenterPos)(auProp);
+        (0, createCmdNotFoundItm_1.createCmdNotFoundItm)(res, auProp, centerPos);
     });
+    await Promise.all(proms);
+    return res;
 }
-function getItemNames(data) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const res = [];
-        for (const { model, dbIds } of data) {
-            res.push((0, getBulkProperties_1.getBulkProperties)(model, dbIds, {
-                propFilter: ['name', 'externalId', 'Category'],
-            }));
+async function getItemNames(data) {
+    const res = [];
+    for (const { model, dbIds } of data) {
+        res.push((0, getBulkProperties_1.getBulkProperties)(model, dbIds, {
+            propFilter: ['name', 'externalId', 'Category'],
+        }));
+    }
+    return Promise.all(res).then((arr) => {
+        const result = [];
+        for (const itms of arr) {
+            result.push(...itms);
         }
-        return Promise.all(res).then((arr) => {
-            const result = [];
-            for (const itms of arr) {
-                result.push(...itms);
-            }
-            return result;
-        });
+        return result;
     });
 }
 //# sourceMappingURL=createCmdNotFound.js.map

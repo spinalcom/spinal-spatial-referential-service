@@ -22,25 +22,14 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.loadModelByBimFileId = loadModelByBimFileId;
 const getBimFileByBimFileId_1 = require("./getBimFileByBimFileId");
 const loadBimFile_1 = require("../scripts/loadBimFile");
 const getViewer_1 = require("./getViewer");
-function loadModelByBimFileId(bimFileId) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const viewer = (0, getViewer_1.getViewer)();
-        const bimFile = yield (0, getBimFileByBimFileId_1.getBimFileByBimFileId)(bimFileId);
-        return (0, loadBimFile_1.loadBimFile)(bimFile, viewer);
-    });
+async function loadModelByBimFileId(bimFileId) {
+    const viewer = (0, getViewer_1.getViewer)();
+    const bimFile = await (0, getBimFileByBimFileId_1.getBimFileByBimFileId)(bimFileId);
+    return (0, loadBimFile_1.loadBimFile)(bimFile, viewer);
 }
 //# sourceMappingURL=loadModelByBimFileId.js.map

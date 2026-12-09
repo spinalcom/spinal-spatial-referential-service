@@ -22,26 +22,15 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.removeConfigFromContext = removeConfigFromContext;
 const constant_1 = require("../../constant");
-function removeConfigFromContext(context, uid) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const configNodes = yield context.getChildren(constant_1.PROJECTION_CONFIG_RELATION);
-        for (const node of configNodes) {
-            if (node.info.uid.get() === uid) {
-                return context.removeChild(node, constant_1.PROJECTION_CONFIG_RELATION, constant_1.PROJECTION_CONFIG_RELATION_TYPE);
-            }
+async function removeConfigFromContext(context, uid) {
+    const configNodes = await context.getChildren(constant_1.PROJECTION_CONFIG_RELATION);
+    for (const node of configNodes) {
+        if (node.info.uid.get() === uid) {
+            return context.removeChild(node, constant_1.PROJECTION_CONFIG_RELATION, constant_1.PROJECTION_CONFIG_RELATION_TYPE);
         }
-    });
+    }
 }
 //# sourceMappingURL=removeConfigFromContext.js.map
