@@ -47,6 +47,7 @@ import { BuildingManager } from './managers/BuildingManager';
 import { FloorManager } from './managers/FloorManager';
 import { RoomManager } from './managers/RoomManager';
 import { consumeBatch } from './utils/consumeBatch';
+import { childrenIdsOf } from './utils/childrenIds';
 
 export * from './interfaces';
 import {
@@ -332,7 +333,8 @@ export class SpatialManager {
       bimObj = window.spinal.spinalGraphService.nodes[bimObj.id.get()];
     }
 
-    const childrenIds = targetNode.getChildrenIds();
+    // (a room past 256 children does not list them with its node on a converted hub: asked to the hub)
+    const childrenIds = await childrenIdsOf(targetNode);
     const idx = childrenIds.indexOf(bimObj.info.id.get());
     if (idx !== -1) return bimObj;
     return targetNode.addChild(

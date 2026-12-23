@@ -52,6 +52,7 @@ const BuildingManager_1 = require("./managers/BuildingManager");
 const FloorManager_1 = require("./managers/FloorManager");
 const RoomManager_1 = require("./managers/RoomManager");
 const consumeBatch_1 = require("./utils/consumeBatch");
+const childrenIds_1 = require("./utils/childrenIds");
 __exportStar(require("./interfaces"), exports);
 class SpatialManager {
     constructor() {
@@ -222,7 +223,8 @@ class SpatialManager {
             // @ts-ignore
             bimObj = window.spinal.spinalGraphService.nodes[bimObj.id.get()];
         }
-        const childrenIds = targetNode.getChildrenIds();
+        // (a room past 256 children does not list them with its node on a converted hub: asked to the hub)
+        const childrenIds = await (0, childrenIds_1.childrenIdsOf)(targetNode);
         const idx = childrenIds.indexOf(bimObj.info.id.get());
         if (idx !== -1)
             return bimObj;
